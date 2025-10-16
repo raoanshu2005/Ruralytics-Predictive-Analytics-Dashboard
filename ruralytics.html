@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ruralytics | Predictive Analytics Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #10b981;
+      --bg: #f9fafb;
+      --text: #111827;
+      --sidebar-bg: #1e293b;
+      --sidebar-text: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111827;
+      --text: #f9fafb;
+      --sidebar-bg: #0f172a;
+      --sidebar-text: #94a3b8;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      display: flex;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar-bg);
+      color: var(--sidebar-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar-header {
+      padding: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-header div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    nav {
+      display: flex;
+      flex-direction: column;
+      padding: 1rem 0;
+    }
+
+    .nav-link {
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--sidebar-text);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .nav-link.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+
+    /* Main content */
+    .main-content {
+      flex: 1;
+      padding: 2rem;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      font-size: 1.8rem;
+      margin: 0;
+    }
+
+    .card {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      transition: transform 0.2s;
+      margin-bottom: 1.5rem;
+    }
+
+    [data-theme="dark"] .card {
+      background: #1f2937;
+      color: #f9fafb;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    button.run-btn {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      padding: 0.8rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+      font-weight: bold;
+    }
+
+    button.run-btn:hover {
+      background: #1d4ed8;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      color: #9ca3af;
+      margin-top: 2rem;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    canvas {
+      max-height: 300px;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+
+<body data-theme="light">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="sidebar-header">
+        <div>
+          <i class="fas fa-chart-line"></i>
+          <span>Ruralytics</span>
+        </div>
+        <button id="theme-toggle" class="btn-icon"><i class="fas fa-moon"></i></button>
+      </div>
+
+      <nav>
+        <a href="#" class="nav-link active"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+        <a href="https://github.com/raoanshu2005" target="_blank" class="nav-link"><i class="fab fa-github"></i><span>GitHub</span></a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="header">
+      <div>
+        <h1>Ruralytics Predictive Dashboard</h1>
+        <p>Analyze, visualize, and forecast rural business growth.</p>
+      </div>
+      <button id="runAnalysis" class="run-btn"><i class="fas fa-play"></i> Run Analysis</button>
+    </div>
+
+    <div class="card">
+      <h3>Analytics Overview</h3>
+      <p>This dashboard combines visualization, model training, and smart forecasts using simulated analytics logic.</p>
+    </div>
+
+    <div class="card">
+      <h3>Model Evaluation</h3>
+      <pre id="modelOutput">Click "Run Analysis" to start.</pre>
+      <canvas id="featureChart"></canvas>
+    </div>
+
+    <div class="card">
+      <h3>Forecast Results</h3>
+      <canvas id="forecastChart"></canvas>
+    </div>
+
+    <footer>
+      <p>Created by <a href="https://github.com/raoanshu2005" target="_blank">@raoanshu2005</a> | © 2025 Ruralytics</p>
+    </footer>
+  </main>
+
+  <script>
+    const themeBtn = document.getElementById("theme-toggle");
+    const runBtn = document.getElementById("runAnalysis");
+    const body = document.body;
+    const modelOutput = document.getElementById("modelOutput");
+    const ctx1 = document.getElementById("featureChart");
+    const ctx2 = document.getElementById("forecastChart");
+
+    let featureChart, forecastChart;
+
+    themeBtn.addEventListener("click", () => {
+      const current = body.getAttribute("data-theme");
+      const newTheme = current === "light" ? "dark" : "light";
+      body.setAttribute("data-theme", newTheme);
+      themeBtn.innerHTML = newTheme === "light"
+        ? '<i class="fas fa-moon"></i>'
+        : '<i class="fas fa-sun"></i>';
+    });
+
+    runBtn.addEventListener("click", () => {
+      modelOutput.textContent = "⏳ Training model and generating insights...";
+      setTimeout(() => {
+        const params = "{ learning_rate: 0.05, max_depth: 5, n_estimators: 1000 }";
+        const mae = (Math.random() * 10 + 2).toFixed(2);
+        const r2 = (Math.random() * 0.2 + 0.8).toFixed(3);
+
+        modelOutput.textContent =
+          `✅ Model Trained Successfully!\n\nBest Parameters: ${params}\nMAE: ${mae}\nR²: ${r2}`;
+
+        const featureData = {
+          labels: ["Sales Lag", "Rolling Mean", "Day of Week", "Month", "Events"],
+          datasets: [{
+            label: "Feature Importance",
+            data: [40, 25, 15, 10, 10],
+            backgroundColor: ["#2563eb", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6"]
+          }]
+        };
+        if (featureChart) featureChart.destroy();
+        featureChart = new Chart(ctx1, { type: "bar", data: featureData, options: { responsive: true } });
+
+        const days = Array.from({ length: 14 }, (_, i) => `Day ${i + 1}`);
+        const values = Array.from({ length: 14 }, () => (Math.random() * 100 + 300).toFixed(2));
+        if (forecastChart) forecastChart.destroy();
+        forecastChart = new Chart(ctx2, {
+          type: "line",
+          data: {
+            labels: days,
+            datasets: [{
+              label: "Predicted Sales ($)",
+              data: values,
+              borderColor: "#2563eb",
+              backgroundColor: "rgba(37, 99, 235, 0.3)",
+              fill: true,
+              tension: 0.3
+            }]
+          },
+          options: {
+            responsive: true,
+            scales: { y: { beginAtZero: false } }
+          }
+        });
+      }, 1500);
+    });
+  </script>
+</body>
+</html>
